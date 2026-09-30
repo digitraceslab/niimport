@@ -1,19 +1,20 @@
 """URL configuration for portability-server."""
 from django.contrib import admin
 from django.http import JsonResponse
-from django.shortcuts import render
 from django.urls import include, path
+from django.views.decorators.http import require_http_methods
 
 from rest_framework.routers import DefaultRouter
 
 from donations import views
 from donations.api import DonationViewSet, api_docs, session_view
-from portability_server.views import home
+from portability_server.views import home, privacy_notice, terms_of_service
 
 router = DefaultRouter()
 router.register(r'donations', DonationViewSet, basename='api-donation')
 
 
+@require_http_methods(["GET"])
 def health_check(request):
     """Health check endpoint returning ok status."""
     return JsonResponse({'status': 'ok'})
@@ -23,8 +24,8 @@ urlpatterns = [
     path('', home, name='home'),
     path('admin/', admin.site.urls),
     path('health/', health_check, name='health-check'),
-    path('terms/', lambda r: render(r, 'donations/terms_of_service.html'), name='terms-of-service'),
-    path('privacy/', lambda r: render(r, 'donations/privacy_notice.html'), name='privacy-notice'),
+    path('terms/', terms_of_service, name='terms-of-service'),
+    path('privacy/', privacy_notice, name='privacy-notice'),
     # Token entry points: consume token from URL, store in session, redirect to clean URL.
     path('donate/<uuid:donation_token>/', views.donation_entry, name='donation-entry'),
     path('participant/<uuid:token>/', views.participant_entry, name='participant-entry'),

@@ -122,5 +122,5 @@ cat <<MSG
 ==> Deployment complete.
 Next steps:
   - Create a researcher API token:
-      $VENV/bin/python manage.py create_researcher_token
+      $VENV/bin/python manage.py create_researcher_token --expires YYYY-MM-DD
 MSG
