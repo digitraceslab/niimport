@@ -47,7 +47,6 @@
 <li><a class="reference internal" href="#donations.views.participant_entry"><code class="docutils literal notranslate"><span class="pre">participant_entry()</span></code></a></li>
 <li><a class="reference internal" href="#donations.views.select_donation"><code class="docutils literal notranslate"><span class="pre">select_donation()</span></code></a></li>
 <li><a class="reference internal" href="#donations.views.logout_participant"><code class="docutils literal notranslate"><span class="pre">logout_participant()</span></code></a></li>
-<li><a class="reference internal" href="#donations.views.switch_to_participant"><code class="docutils literal notranslate"><span class="pre">switch_to_participant()</span></code></a></li>
 <li><a class="reference internal" href="#donations.views.generate_participant_token"><code class="docutils literal notranslate"><span class="pre">generate_participant_token()</span></code></a></li>
 <li><a class="reference internal" href="#donations.views.donation_landing"><code class="docutils literal notranslate"><span class="pre">donation_landing()</span></code></a></li>
 <li><a class="reference internal" href="#donations.views.accept_terms"><code class="docutils literal notranslate"><span class="pre">accept_terms()</span></code></a></li>
@@ -116,12 +115,6 @@ credential.</p>
 <span class="sig-prename descclassname"><span class="pre">donations.views.</span></span><span class="sig-name descname"><span class="pre">logout_participant</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/donations/views.html#logout_participant"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#donations.views.logout_participant" title="Link to this definition"></a></dt>
 <dd><p>Clear every participant and donation credential from the session.</p>
 <p>The session id is rotated so the pre-logout id no longer resolves.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="donations.views.switch_to_participant">
-<span class="sig-prename descclassname"><span class="pre">donations.views.</span></span><span class="sig-name descname"><span class="pre">switch_to_participant</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/donations/views.html#switch_to_participant"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#donations.views.switch_to_participant" title="Link to this definition"></a></dt>
-<dd><p>Verify the current donation has a participant, redirect to participant home.</p>
 </dd></dl>
 
 <dl class="py function">
