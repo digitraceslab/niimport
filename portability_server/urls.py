@@ -35,7 +35,6 @@ urlpatterns = [
     path('donate/upload/', views.upload_data, name='upload-data'),
     path('donate/data/', views.data_preview, name='data-preview'),
     path('donate/revoke/', views.revoke_donation, name='revoke-donation'),
-    path('donate/switch-to-participant/', views.switch_to_participant, name='switch-to-participant'),
     path('donate/generate-participant/', views.generate_participant_token, name='generate-participant'),
     path('participant/logout/', views.logout_participant, name='logout-participant'),
     path('participant/', views.participant_home, name='participant-home'),

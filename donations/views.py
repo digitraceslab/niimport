@@ -63,12 +63,11 @@ def _get_session_donation(request):
     raise Http404("Not authorized for this donation.")
 
 
-def _get_session_participant(request, fallback_via_donation=True):
+def _get_session_participant(request):
     """Return the participant referenced by the session, or 404.
 
-    If ``fallback_via_donation`` is true and no participant is in session,
-    fall back to the participant linked to the session's donation — but only
-    if that donation is itself authorized via a matching donation token.
+    Participant scope requires the participant token itself in the session;
+    a donation token never grants it.
     """
     raw = request.session.get(SESSION_PARTICIPANT_KEY)
     if raw:
@@ -76,13 +75,6 @@ def _get_session_participant(request, fallback_via_donation=True):
         if participant is not None:
             return participant
         request.session.pop(SESSION_PARTICIPANT_KEY, None)
-    if fallback_via_donation:
-        pk = request.session.get(SESSION_DONATION_PK_KEY)
-        donation_raw = request.session.get(SESSION_DONATION_KEY)
-        if pk and donation_raw:
-            donation = Donation.objects.filter(pk=pk).first()
-            if donation and donation.participant_id and hash_token(donation_raw) == donation.token:
-                return donation.participant
     raise Http404("No participant in session.")
 
 
@@ -151,16 +143,6 @@ def logout_participant(request):
     request.session.pop(SESSION_DONATION_PK_KEY, None)
     request.session.cycle_key()
     return redirect('home')
-
-
-@ratelimit(key="ip", rate="60/m", block=True)
-@require_http_methods(["GET"])
-def switch_to_participant(request):
-    """Verify the current donation has a participant, redirect to participant home."""
-    donation = _get_session_donation(request)
-    if not donation.participant_id:
-        raise Http404("Donation has no linked participant.")
-    return redirect('participant-home')
 
 
 def _participant_link_url(request):

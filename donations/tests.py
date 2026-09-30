@@ -1179,15 +1179,13 @@ class ParticipantHomeViewTests(TestCase):
         # The hash must not be displayed.
         self.assertNotContains(response, self.participant.token)
 
-    def test_participant_home_hides_token_when_not_in_session(self):
-        # Coming via switch_to_participant: only donation_token in session,
-        # no raw participant token. Page must not leak the hash.
+    def test_participant_home_404_with_donation_session_only(self):
+        # Donation tokens no longer grant participant scope: a session
+        # holding only a donation token must get 404 at /participant/.
         client = Client()
         _set_donation_session(client, self.donation1._raw_token)
         response = client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, self.participant.token)
-        self.assertContains(response, 'token is saved')
+        self.assertEqual(response.status_code, 404)
 
     def test_lists_donations(self):
         response = self.client.get(self.url)
@@ -1264,36 +1262,12 @@ class ParticipantHomeViewTests(TestCase):
         response = self.client.get(f'/participant/select/{other_donation.pk}/')
         self.assertEqual(response.status_code, 404)
 
-    def test_donation_session_grants_participant_access_via_fallback(self):
-        # User authenticated via a donation token reaches the participant page
-        # because the donation FK identifies the participant.
+    def test_donation_session_does_not_grant_participant_access(self):
+        # A donation token scopes to exactly one donation; participant scope
+        # always requires the participant token itself in the session.
         client = Client()
         _set_donation_session(client, self.donation1._raw_token)
         response = client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.context['donations']), 2)
-
-
-class SwitchToParticipantTests(TestCase):
-    """Tests for the donation -> participant session switch view."""
-    def setUp(self):
-        self.participant = Participant.objects.create()
-        self.donation = GoogleDonation.objects.create(participant=self.participant)
-
-    def test_switch_redirects_to_participant_home(self):
-        _set_donation_session(self.client, self.donation._raw_token)
-        response = self.client.get('/donate/switch-to-participant/')
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, '/participant/')
-
-    def test_switch_404_when_donation_has_no_participant(self):
-        unlinked = GoogleDonation.objects.create()
-        _set_donation_session(self.client, unlinked._raw_token)
-        response = self.client.get('/donate/switch-to-participant/')
-        self.assertEqual(response.status_code, 404)
-
-    def test_switch_404_without_donation_session(self):
-        response = self.client.get('/donate/switch-to-participant/')
         self.assertEqual(response.status_code, 404)
 
 
@@ -1470,3 +1444,17 @@ class TestScopeFiltering(TestCase):
         self.assertIn(self.SCOPE_PREFIX + 'myactivity.search', scopes)
         self.assertIn('myactivity.youtube', resources)
         self.assertIn('myactivity.search', resources)
+
+
+class PublicPageMethodTests(TestCase):
+    """Public pages allow only their intended HTTP methods."""
+
+    def test_terms_rejects_non_get_methods(self):
+        self.assertEqual(self.client.post('/terms/').status_code, 405)
+        self.assertEqual(self.client.delete('/terms/').status_code, 405)
+
+    def test_home_accepts_get_and_post(self):
+        self.assertEqual(self.client.get('/').status_code, 200)
+        # An unknown token renders the page again with an error message.
+        response = self.client.post('/', {'token_input': 'not-a-real-token'})
+        self.assertEqual(response.status_code, 200)
