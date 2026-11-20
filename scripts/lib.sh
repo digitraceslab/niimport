@@ -278,10 +278,14 @@ install_permissions() {
     sudo chmod 640 "$APP_DIR/.env"
 
     # Writable data locations, taken over from whoever ran the services
-    # before (chown -R runs after the read-only ACL above, so the owner
-    # bits on these directories win over the ACL's read-only default).
+    # before. They sit inside the checkout, so the read-only ACL above
+    # reached them too; it is removed below.
     sudo install -d -o "$RUN_USER" -g "$RUN_USER" -m 0700 "$APP_DIR/data" "$archive_dir"
     sudo chown -R "$RUN_USER:$RUN_USER" "$APP_DIR/data" "$archive_dir"
+    # Strip the ACLs inherited from the checkout: a default ACL overrides the
+    # services' UMask=077, so new files would otherwise be world-readable.
+    sudo setfacl -R -b "$APP_DIR/data" "$archive_dir"
+    sudo chmod -R go-rwx "$APP_DIR/data" "$archive_dir"
 
     # The beat schedule now lives under /var/lib/portability (StateDirectory=
     # in the beat unit); remove any leftover copy in the checkout.
