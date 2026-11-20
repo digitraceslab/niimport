@@ -455,22 +455,6 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_participant_for_donation</span><span class="p">(</span><span class="n">donation</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;After OAuth, link a fresh participant if one isn&#39;t already attached.</span>
-
-<span class="sd">    Returns the raw participant token (UUID/string) for the newly linked</span>
-<span class="sd">    participant, so callers can use it to set the participant session.</span>
-<span class="sd">    Returns ``None`` if a participant was already linked and no raw is recoverable.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="n">donation</span><span class="o">.</span><span class="n">participant</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">participant</span> <span class="o">=</span> <span class="n">Participant</span><span class="p">()</span>
-    <span class="n">participant</span><span class="o">.</span><span class="n">save</span><span class="p">()</span>
-    <span class="n">donation</span><span class="o">.</span><span class="n">participant</span> <span class="o">=</span> <span class="n">participant</span>
-    <span class="n">donation</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">update_fields</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;participant&#39;</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">participant</span><span class="o">.</span><span class="n">_raw_token</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_queue_processing_after_callback</span><span class="p">(</span><span class="n">donation</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Queue background processing without letting broker failures break OAuth.&quot;&quot;&quot;</span>
     <span class="k">try</span><span class="p">:</span>
@@ -500,9 +484,6 @@
     <span class="n">donation</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">update_fields</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;oauth_state&#39;</span><span class="p">])</span>
     <span class="n">request</span><span class="o">.</span><span class="n">session</span><span class="p">[</span><span class="n">SESSION_DONATION_PK_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="n">donation</span><span class="o">.</span><span class="n">pk</span>
     <span class="k">if</span> <span class="n">success</span><span class="p">:</span>
-        <span class="n">participant_raw</span> <span class="o">=</span> <span class="n">_ensure_participant_for_donation</span><span class="p">(</span><span class="n">donation</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">participant_raw</span><span class="p">:</span>
-            <span class="n">_set_participant_session</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">participant_raw</span><span class="p">)</span>
         <span class="n">queue_error</span> <span class="o">=</span> <span class="n">_queue_processing_after_callback</span><span class="p">(</span><span class="n">donation</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">queue_error</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s1">&#39;donations/landing.html&#39;</span><span class="p">,</span> <span class="p">{</span>
@@ -535,9 +516,6 @@
     <span class="n">donation</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">update_fields</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;oauth_state&#39;</span><span class="p">,</span> <span class="s1">&#39;code_verifier&#39;</span><span class="p">])</span>
     <span class="n">request</span><span class="o">.</span><span class="n">session</span><span class="p">[</span><span class="n">SESSION_DONATION_PK_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="n">donation</span><span class="o">.</span><span class="n">pk</span>
     <span class="k">if</span> <span class="n">success</span><span class="p">:</span>
-        <span class="n">participant_raw</span> <span class="o">=</span> <span class="n">_ensure_participant_for_donation</span><span class="p">(</span><span class="n">donation</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">participant_raw</span><span class="p">:</span>
-            <span class="n">_set_participant_session</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">participant_raw</span><span class="p">)</span>
         <span class="n">queue_error</span> <span class="o">=</span> <span class="n">_queue_processing_after_callback</span><span class="p">(</span><span class="n">donation</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">queue_error</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s1">&#39;donations/landing.html&#39;</span><span class="p">,</span> <span class="p">{</span>

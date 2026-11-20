@@ -123,7 +123,31 @@
         <span class="n">help_text</span><span class="o">=</span><span class="s2">&quot;Data types to collect, e.g. [&#39;youtube_history&#39;, &#39;search&#39;]. &quot;</span>
                   <span class="s2">&quot;Empty means all available. Google options: youtube_history, discover, &quot;</span>
                   <span class="s2">&quot;google_lens, google_play_games, google_play_store, image_search, search, video_search.&quot;</span><span class="p">,</span>
-    <span class="p">)</span></div>
+    <span class="p">)</span>
+
+<div class="viewcode-block" id="DonationCreateSerializer.validate">
+<a class="viewcode-back" href="../../api/donations.api.html#donations.api.DonationCreateSerializer.validate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attrs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Reject requested data types the source cannot parse and store.</span>
+
+<span class="sd">        Sources without ``DATA_TYPE_READERS`` are not checked.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">model_class</span> <span class="o">=</span> <span class="n">SOURCE_TYPE_MODEL_MAP</span><span class="p">[</span><span class="n">attrs</span><span class="p">[</span><span class="s1">&#39;source_type&#39;</span><span class="p">]]</span>
+        <span class="n">available</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model_class</span><span class="p">,</span> <span class="s1">&#39;DATA_TYPE_READERS&#39;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">available</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">data_type</span> <span class="k">for</span> <span class="n">data_type</span> <span class="ow">in</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;requested_data_types&#39;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+                <span class="k">if</span> <span class="n">data_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">available</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">({</span>
+                    <span class="s1">&#39;requested_data_types&#39;</span><span class="p">:</span> <span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">&quot;Unknown data types for </span><span class="si">{</span><span class="n">attrs</span><span class="p">[</span><span class="s1">&#39;source_type&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: &quot;</span>
+                        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">. Available: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">available</span><span class="p">))</span><span class="si">}</span><span class="s2">.&quot;</span>
+                    <span class="p">),</span>
+                <span class="p">})</span>
+        <span class="k">return</span> <span class="n">attrs</span></div>
+</div>
 
 
 

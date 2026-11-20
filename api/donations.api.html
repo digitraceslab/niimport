@@ -47,7 +47,10 @@
 <li><a class="reference internal" href="#donations.api.IsResearcherAuthenticated.has_permission"><code class="docutils literal notranslate"><span class="pre">IsResearcherAuthenticated.has_permission()</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#donations.api.DonationCreateSerializer"><code class="docutils literal notranslate"><span class="pre">DonationCreateSerializer</span></code></a></li>
+<li><a class="reference internal" href="#donations.api.DonationCreateSerializer"><code class="docutils literal notranslate"><span class="pre">DonationCreateSerializer</span></code></a><ul>
+<li><a class="reference internal" href="#donations.api.DonationCreateSerializer.validate"><code class="docutils literal notranslate"><span class="pre">DonationCreateSerializer.validate()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#donations.api.DonationSerializer"><code class="docutils literal notranslate"><span class="pre">DonationSerializer</span></code></a><ul>
 <li><a class="reference internal" href="#donations.api.DonationSerializer.Meta"><code class="docutils literal notranslate"><span class="pre">DonationSerializer.Meta</span></code></a><ul>
 <li><a class="reference internal" href="#donations.api.DonationSerializer.Meta.model"><code class="docutils literal notranslate"><span class="pre">DonationSerializer.Meta.model</span></code></a></li>
@@ -125,6 +128,13 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">donations.api.</span></span><span class="sig-name descname"><span class="pre">DonationCreateSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/donations/api.html#DonationCreateSerializer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#donations.api.DonationCreateSerializer" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
 <p>Parameters for creating a new donation.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="donations.api.DonationCreateSerializer.validate">
+<span class="sig-name descname"><span class="pre">validate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attrs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/donations/api.html#DonationCreateSerializer.validate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#donations.api.DonationCreateSerializer.validate" title="Link to this definition"></a></dt>
+<dd><p>Reject requested data types the source cannot parse and store.</p>
+<p>Sources without <code class="docutils literal notranslate"><span class="pre">DATA_TYPE_READERS</span></code> are not checked.</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
