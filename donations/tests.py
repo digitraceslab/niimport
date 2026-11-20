@@ -1141,14 +1141,18 @@ class DonationLandingParticipantTests(TestCase):
 
     @patch('donations.views.process_donation')
     @patch.object(GoogleDonation, 'handle_auth_callback', return_value=(True, ''))
-    def test_google_auth_callback_creates_participant(self, mock_handle, mock_task):
+    def test_google_auth_callback_does_not_create_participant(self, mock_handle, mock_task):
+        # Participants are only created on explicit donor demand, never as a
+        # side effect of the OAuth callback.
         self.donation.oauth_state = 'test-state-create'
         self.donation.save()
-        self.client.get('/oauth/google/callback/?state=test-state-create&code=testcode')
+        response = self.client.get(
+            '/oauth/google/callback/?state=test-state-create&code=testcode')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, '/donate/')
         self.donation.refresh_from_db()
-        self.assertIsNotNone(self.donation.participant)
-        raw = self.client.session.get('participant_token')
-        self.assertEqual(hash_token(raw), self.donation.participant.token)
+        self.assertIsNone(self.donation.participant)
+        self.assertNotIn('participant_token', self.client.session)
 
     @patch('donations.views.process_donation')
     @patch.object(GoogleDonation, 'handle_auth_callback', return_value=(True, ''))

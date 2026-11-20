@@ -49,6 +49,27 @@ class DonationCreateSerializer(serializers.Serializer):
                   "google_lens, google_play_games, google_play_store, image_search, search, video_search.",
     )
 
+    def validate(self, attrs):
+        """Reject requested data types the source cannot parse and store.
+
+        Sources without ``DATA_TYPE_READERS`` are not checked.
+        """
+        model_class = SOURCE_TYPE_MODEL_MAP[attrs['source_type']]
+        available = getattr(model_class, 'DATA_TYPE_READERS', None)
+        if available is not None:
+            unknown = [
+                data_type for data_type in attrs.get('requested_data_types') or []
+                if data_type not in available
+            ]
+            if unknown:
+                raise serializers.ValidationError({
+                    'requested_data_types': (
+                        f"Unknown data types for {attrs['source_type']}: "
+                        f"{', '.join(unknown)}. Available: {', '.join(sorted(available))}."
+                    ),
+                })
+        return attrs
+
 
 class DonationSerializer(serializers.ModelSerializer):
     token = serializers.SerializerMethodField()

@@ -354,22 +354,6 @@ def revoke_donation(request):
     return render(request, 'donations/revoke_confirm.html', {'donation': donation})
 
 
-def _ensure_participant_for_donation(donation):
-    """After OAuth, link a fresh participant if one isn't already attached.
-
-    Returns the raw participant token (UUID/string) for the newly linked
-    participant, so callers can use it to set the participant session.
-    Returns ``None`` if a participant was already linked and no raw is recoverable.
-    """
-    if donation.participant:
-        return None
-    participant = Participant()
-    participant.save()
-    donation.participant = participant
-    donation.save(update_fields=['participant'])
-    return participant._raw_token
-
-
 def _queue_processing_after_callback(donation):
     """Queue background processing without letting broker failures break OAuth."""
     try:
@@ -397,9 +381,6 @@ def google_auth_callback(request):
     donation.save(update_fields=['oauth_state'])
     request.session[SESSION_DONATION_PK_KEY] = donation.pk
     if success:
-        participant_raw = _ensure_participant_for_donation(donation)
-        if participant_raw:
-            _set_participant_session(request, participant_raw)
         queue_error = _queue_processing_after_callback(donation)
         if queue_error:
             return render(request, 'donations/landing.html', {
@@ -429,9 +410,6 @@ def tiktok_auth_callback(request):
     donation.save(update_fields=['oauth_state', 'code_verifier'])
     request.session[SESSION_DONATION_PK_KEY] = donation.pk
     if success:
-        participant_raw = _ensure_participant_for_donation(donation)
-        if participant_raw:
-            _set_participant_session(request, participant_raw)
         queue_error = _queue_processing_after_callback(donation)
         if queue_error:
             return render(request, 'donations/landing.html', {

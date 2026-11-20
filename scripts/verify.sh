@@ -55,6 +55,24 @@ else
     else
         pass "tracked files match HEAD"
     fi
+    # Matching HEAD only proves internal consistency: anyone who can edit
+    # files here can also commit. Compare HEAD to the published repository,
+    # fetched from a pinned URL so a repointed 'origin' cannot substitute
+    # its own history. (The published side is protected by GitHub accounts,
+    # not by anything on this host.)
+    UPSTREAM_URL="https://github.com/digitraceslab/portability-server.git"
+    if git fetch --quiet "$UPSTREAM_URL" main 2>/dev/null; then
+        upstream="$(git rev-parse FETCH_HEAD)"
+        if [ "$(git rev-parse HEAD)" = "$upstream" ]; then
+            pass "HEAD matches published main"
+        elif git merge-base --is-ancestor HEAD "$upstream"; then
+            note "checkout is behind published main by $(git rev-list --count HEAD.."$upstream" 2>/dev/null || echo '?') commit(s); run scripts/update.sh"
+        else
+            fail "HEAD is not an ancestor of published main: this checkout carries local commits"
+        fi
+    else
+        note "could not reach $UPSTREAM_URL; divergence not checked"
+    fi
 fi
 
 echo "==> Environment file"
