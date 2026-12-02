@@ -69,6 +69,13 @@ the session token in the header:
 Authorization: Token <session_token>
 ```
 
+Example
+``` bash
+curl -X POST http://localhost:8000/api/session/ \
+   -H "Content-Type: application/json" \
+   -d '{"token": "<researcher_token>"}'
+```
+
 Sessions expire after `RESEARCHER_SESSION_LIFETIME_SECONDS` (default 12 hours),
 capped at the researcher token's own expiry; log in again for a new one. To end a
 session immediately:
@@ -76,6 +83,12 @@ session immediately:
 ```
 DELETE /api/session/
 Authorization: Token <session_token>
+```
+
+Example
+``` bash
+curl -X DELETE http://localhost:8000/api/session/ \
+   -H "Authorization: Token <session_token>"
 ```
 
 
@@ -107,6 +120,14 @@ curl -X POST http://localhost:8000/api/donations/ \
      "data_end_date": "2023-12-31",
      "requested_data_types": ["youtube_history", "search"]
    }'
+```
+
+TikTok example (all available data types)
+``` bash
+curl -X POST http://localhost:8000/api/donations/ \
+   -H "Authorization: Token <session_token>" \
+   -H "Content-Type: application/json" \
+   -d '{"source_type": "tiktok_portability"}'
 ```
 
 ### List donations
