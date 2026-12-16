@@ -57,7 +57,7 @@ install_packages() {
 
 validate_env() {
     echo "==> Validating environment configuration"
-    "$VENV/bin/python" - <<'PYEOF'
+    "$VENV/bin/python" - <<'PYEOF' || return 1
 import os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "portability_server.settings")
 import django
