@@ -84,7 +84,18 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">donations.utils.archive_limits</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_archive_bounds</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">donations.utils.virus_scan</span><span class="w"> </span><span class="kn">import</span> <span class="n">scan_path</span>
 
+<span class="c1">#: Directory under which each donation&#39;s data has a directory named by its pk.</span>
+<span class="n">DATA_ROOT</span> <span class="o">=</span> <span class="s1">&#39;data&#39;</span>
+
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="donation_dir">
+<a class="viewcode-back" href="../../../api/donations.models.archive_donation.html#donations.models.archive_donation.donation_dir">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">donation_dir</span><span class="p">(</span><span class="n">pk</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;The directory holding everything stored for a donation, whatever its source.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">DATA_ROOT</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="n">pk</span><span class="si">}</span><span class="s1">&#39;</span></div>
+
 
 
 <div class="viewcode-block" id="ArchiveDonationMixin">
@@ -105,7 +116,7 @@
     <span class="c1"># -- paths ------------------------------------------------------------</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_data_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data_type</span><span class="p">):</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;data/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pk</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">storage_name</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="n">data_type</span><span class="si">}</span><span class="s1">&#39;</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">donation_dir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pk</span><span class="p">)</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">storage_name</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="n">data_type</span><span class="si">}</span><span class="s1">&#39;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_combined_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data_type</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;The single file a data type settles into once the export is done.&quot;&quot;&quot;</span>

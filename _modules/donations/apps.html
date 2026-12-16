@@ -76,7 +76,14 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DonationsConfig</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Configuration for the donations application.&quot;&quot;&quot;</span>
     <span class="n">default_auto_field</span> <span class="o">=</span> <span class="s1">&#39;django.db.models.BigAutoField&#39;</span>
-    <span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;donations&#39;</span></div>
+    <span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;donations&#39;</span>
+
+<div class="viewcode-block" id="DonationsConfig.ready">
+<a class="viewcode-back" href="../../api/donations.apps.html#donations.apps.DonationsConfig.ready">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ready</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Connect the app&#39;s signal handlers.&quot;&quot;&quot;</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">donations</span><span class="w"> </span><span class="kn">import</span> <span class="n">signals</span> </div>
+</div>
 
 
 

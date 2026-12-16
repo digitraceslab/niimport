@@ -1,0 +1,7 @@
+donations.signals module
+========================
+
+.. automodule:: donations.signals
+   :members:
+   :show-inheritance:
+   :undoc-members:

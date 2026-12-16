@@ -23,6 +23,7 @@ Submodules
    donations.apps
    donations.audit
    donations.authentication
+   donations.signals
    donations.tasks
    donations.testing
    donations.views
