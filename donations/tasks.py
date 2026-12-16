@@ -1,6 +1,7 @@
 """Celery tasks for asynchronous donation processing."""
 import logging
 import os
+import shutil
 import time
 from datetime import timedelta
 
@@ -9,6 +10,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 
 from donations.models import Donation
+from donations.models.archive_donation import DATA_ROOT, donation_dir
 from donations.researcher_auth.sessions import purge_expired_sessions
 from celery import shared_task
 
@@ -121,6 +123,34 @@ def remove_stale_archives():
     return removed
 
 
+def _remove_orphaned_data():
+    """Delete data directories whose donation no longer exists.
+
+    Each donation's data lives in a directory named by its pk; one with no
+    matching row is left over from a deletion that did not remove it. Other
+    entries under the data root (archives, for one) are not touched.
+    """
+    if not os.path.isdir(DATA_ROOT):
+        return []
+    removed = []
+    for name in sorted(os.listdir(DATA_ROOT)):
+        directory = donation_dir(name)
+        if not name.isdigit() or not os.path.isdir(directory):
+            continue
+        if Donation.objects.filter(pk=int(name)).exists():
+            continue
+        try:
+            shutil.rmtree(directory)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            logger.exception("Could not remove orphaned data directory %s", directory)
+            continue
+        logger.info("Removed orphaned data directory %s", directory)
+        removed.append(directory)
+    return removed
+
+
 def _expiry(donation):
     """When a donation is due for deletion, or None if no clock has started."""
     due = []
@@ -152,14 +182,21 @@ def expire_donations():
 
     Two clocks run: one from the moment the data arrived, one from the moment
     a researcher confirmed they hold a verified copy. Whichever expires first
-    decides. What was deleted, and what is about to be, goes to the
-    administrators by mail.
+    decides. A donation without a researcher is deleted at once, and so is a
+    data directory without a donation. What was deleted, and what is about to
+    be, goes to the administrators by mail.
     """
     now = timezone.now()
     warn_before = now + timedelta(days=settings.RETENTION_WARNING_DAYS)
 
     deleted, expiring = [], []
     for donation in Donation.objects.all():
+        if donation.researcher_id is None:
+            # No researcher can retrieve or delete it, so nothing justifies
+            # keeping it.
+            deleted.append(f"donation {donation.pk} ({donation.source_type}), no researcher")
+            _delete_expired(donation)
+            continue
         due = _expiry(donation)
         if due is None:
             continue
@@ -170,6 +207,9 @@ def expire_donations():
             # A flagged donation is expected to go; only the unflagged ones
             # are worth anyone's attention.
             expiring.append(f"donation {donation.pk} ({donation.source_type}), due {due:%Y-%m-%d %H:%M}")
+
+    for directory in _remove_orphaned_data():
+        deleted.append(f"data directory {directory}, no donation")
 
     if deleted or expiring:
         _report_expiry(deleted, expiring)

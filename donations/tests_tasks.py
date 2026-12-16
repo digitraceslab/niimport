@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from django.test import TestCase, override_settings
 
-from donations.models import Donation, GoogleDonation, TikTokDonation
+from donations.models import Donation, GoogleDonation, ResearcherToken, TikTokDonation
 from donations.tasks import (
     process_donation, check_pending_donations, remove_stale_archives,
     expire_donations, MAX_RETRIES,
@@ -263,8 +263,11 @@ class RemoveStaleArchivesTests(TestCase):
 class ExpireDonationsTests(TestCase):
     """Two clocks: from arrival, and from the researcher's confirmation."""
 
+    def setUp(self):
+        self.researcher = ResearcherToken.objects.create(name='r')
+
     def _donation(self, received_days_ago=None, can_delete_days_ago=None):
-        donation = GoogleDonation.objects.create()
+        donation = GoogleDonation.objects.create(researcher=self.researcher)
         if received_days_ago is not None:
             donation.data_received_at = timezone.now() - timedelta(days=received_days_ago)
         if can_delete_days_ago is not None:
@@ -293,7 +296,7 @@ class ExpireDonationsTests(TestCase):
         self.assertTrue(Donation.objects.filter(pk=donation.pk).exists())
 
     def test_donation_without_data_is_left_alone(self):
-        donation = GoogleDonation.objects.create()
+        donation = GoogleDonation.objects.create(researcher=self.researcher)
         self.assertEqual(expire_donations(), 0)
         self.assertTrue(Donation.objects.filter(pk=donation.pk).exists())
 

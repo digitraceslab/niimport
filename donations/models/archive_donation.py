@@ -15,7 +15,15 @@ from donations.utils import parquet_store
 from donations.utils.archive_limits import check_archive_bounds
 from donations.utils.virus_scan import scan_path
 
+#: Directory under which each donation's data has a directory named by its pk.
+DATA_ROOT = 'data'
+
 logger = logging.getLogger(__name__)
+
+
+def donation_dir(pk):
+    """The directory holding everything stored for a donation, whatever its source."""
+    return f'{DATA_ROOT}/{pk}'
 
 
 class ArchiveDonationMixin:
@@ -34,7 +42,7 @@ class ArchiveDonationMixin:
     # -- paths ------------------------------------------------------------
 
     def _data_dir(self, data_type):
-        return f'data/{self.pk}/{self.storage_name}/{data_type}'
+        return f'{donation_dir(self.pk)}/{self.storage_name}/{data_type}'
 
     def _combined_path(self, data_type):
         """The single file a data type settles into once the export is done."""

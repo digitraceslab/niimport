@@ -8,6 +8,10 @@ class DonationsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'donations'
 
+    def ready(self):
+        """Connect the app's signal handlers."""
+        from donations import signals 
+
 
 @register()
 def check_encryption_key(app_configs, **kwargs):
