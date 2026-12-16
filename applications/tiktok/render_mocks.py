@@ -3,7 +3,8 @@
 Renders every page a participant sees in the TikTok Data Portability flow from
 the real Django templates, with realistic example values, screenshots each
 page with headless Chrome at 2x device scale, and assembles the screenshots
-into one PDF: one screen per page with a short explanation. The TikTok
+into PDFs, one screen per page with a short explanation: the donation
+journey, and the self-service deletion flow. The TikTok
 authorization screen is TikTok's own page: pass an unmodified screenshot of it
 with ``--tiktok-auth-image``, or it appears as a marked placeholder.
 
@@ -12,7 +13,7 @@ Usage (from the repository root, in the project environment):
     python applications/tiktok/render_mocks.py --host portability.example.org
 
 Output goes to ``applications/tiktok/build/`` (not committed): the HTML,
-the PNG screenshots and ``tiktok_mockups.pdf``.
+the PNG screenshots, ``tiktok_mockups.pdf`` and ``tiktok_deletion.pdf``.
 """
 import argparse
 import html
@@ -97,7 +98,10 @@ def watch_history(rng):
 
 
 def build_pages(host):
-    """Render each screen of the journey; returns a list of page dicts.
+    """Render each screen of the journey and of the deletion flow.
+
+    Returns two lists of page dicts: the donation journey and the
+    self-service deletion flow, each becoming its own PDF.
 
     Each dict has ``slug``, ``title``, ``explanation`` and either ``html``
     (rendered page) or ``placeholder`` (screen not served by this app).
@@ -139,15 +143,17 @@ def build_pages(host):
     rows = watch_history(rng)
     preview_page = Paginator(rows, 50).get_page(1)
 
-    return [
+    journey = [
         {
             "slug": "01_connection",
-            "title": "1. TikTok connection page",
+            "title": "TikTok connection page",
             "explanation": (
-                "The participant opens the personal donation link sent by the "
-                "research team. The page names the data source (TikTok) and the "
-                "purpose (academic research). \"Authorize Data Access\" starts "
-                "the connection; \"Revoke Donation\" is available from the start."
+                "The participant opens a personal donation link sent by the "
+                "research team. The page names the data source (TikTok) and "
+                "briefly describes the purpose (academic research). The "
+                "participant starts the connection by clicking \"Authorize Data "
+                "Access\". They can revoke the donation by clicking \"Revoke "
+                "Donation\"."
             ),
             "html": page("landing", "/donate/", {
                 "donation": donation("pending", accepted=False),
@@ -155,14 +161,15 @@ def build_pages(host):
         },
         {
             "slug": "02_connecting",
-            "title": "2. Connecting to TikTok",
+            "title": "Terms of Data Donation",
             "explanation": (
-                "Before leaving for TikTok, the participant sees what agreeing "
-                "means: the data is used for research only, stored encrypted, "
-                "can be revoked at any time, and their identity is not shared. "
-                "The Terms of Service and Privacy Policy are linked. \"Accept and "
-                "Connect to TikTok\" proceeds to TikTok; \"Back\" returns without "
-                "connecting."
+                "From \"Authorize Data Access\" on the connection page (1). The "
+                "participant sees what agreeing to donate their data means. The "
+                "data is used for research only, stored encrypted, can be "
+                "revoked at any time and their identity is not shared. Terms of "
+                "Service and Privacy Policy are linked.\n\n"
+                "To proceed, the participant clicks \"Accept and Connect to "
+                "TikTok\"."
             ),
             "html": page("terms_tiktok", "/donate/terms/", {
                 "donation": donation("pending", accepted=False),
@@ -170,12 +177,12 @@ def build_pages(host):
         },
         {
             "slug": "03_tiktok_authorization",
-            "title": "3. Confirmation of connection (TikTok authorization)",
+            "title": "Confirmation of Connection",
             "explanation": (
-                "The participant is redirected to TikTok's own login and "
-                "authorization page, which lists the requested data and is "
-                "provided by TikTok. The participant logs in and approves, or "
-                "cancels and returns to this service."
+                "The participant is directed to TikTok's login and authorization "
+                "page. The page lists the requested data. The participant logs "
+                "in and approves the connection, or cancels and returns to the "
+                "service."
             ),
             "placeholder": (
                 "TikTok login and authorization page<br>"
@@ -184,12 +191,11 @@ def build_pages(host):
         },
         {
             "slug": "04_connected",
-            "title": "4. Connected: data transfer in progress",
+            "title": "Result: data transfer in progress",
             "explanation": (
-                "After approval TikTok returns the participant to this service. "
-                "The page confirms the connected TikTok account (shown only to "
-                "the participant, for verification) and that the data is being "
-                "transferred and processed."
+                "TikTok returns the participant to Niimport. The next page "
+                "confirms the connected TikTok account and shows that the data "
+                "is being transferred and processed."
             ),
             "html": page("landing", "/donate/", {
                 "donation": donation("processing", accepted=True),
@@ -198,11 +204,12 @@ def build_pages(host):
         },
         {
             "slug": "05_processed",
-            "title": "5. Final result: donation complete",
+            "title": "Result: donation complete",
             "explanation": (
-                "When processing finishes, \"View Your Data\" appears. The "
-                "participant can also create a participant link that collects "
-                "all of their donations in one place."
+                "When processing has finished, the donation page shows \"View "
+                "Your Data\". The participant can also create a participant "
+                "link to simplify handling multiple donations. The \"Revoke "
+                "Donation\" button is visible through the process."
             ),
             "html": page("landing", "/donate/", {
                 "donation": donation("processed", accepted=True),
@@ -213,12 +220,11 @@ def build_pages(host):
         },
         {
             "slug": "06_data_preview",
-            "title": "6. Final result: the donated data",
+            "title": "Result: view donated data",
             "explanation": (
-                "The participant can review exactly what was received, page by "
-                "page and filtered by date, before the research team uses it. "
-                "Example rows from the Watch History of the Activity data; the "
-                "top of the first page of 50 rows is shown."
+                "While the data is stored on the server it can be reviewed by "
+                "the participant. The example shows Watch History from Activity "
+                "Data."
             ),
             "html": page("data_preview", "/donate/data/", {
                 "donation": donation("processed", accepted=True),
@@ -233,36 +239,40 @@ def build_pages(host):
             }, participant=True),
             "max_height": LONG_PAGE_HEIGHT,
         },
+    ]
+    deletion = [
         {
-            "slug": "07_participant_home",
-            "title": "7. All donations of a participant",
+            "slug": "d1_entry",
+            "title": "Entry point: \"Revoke Donation\"",
             "explanation": (
-                "Opening the participant link shows every donation the "
-                "participant has made, with its status and links to view it."
+                "The donation page shows a \"Revoke Donation\" button at every "
+                "stage of the donation workflow. The example shows a completed "
+                "donation."
             ),
-            "html": page("participant_home", "/participant/", {
-                "participant": None,
-                "raw_participant_token": participant_token,
-                "donations": [donation("processed", accepted=True)],
+            "html": page("landing", "/donate/", {
+                "donation": donation("processed", accepted=True),
+                "donation_account_name": ACCOUNT_NAME,
+                "participant_link_url": participant_url,
+                "session_participant_token": participant_token,
             }, participant=True),
         },
         {
-            "slug": "08_revoke_confirm",
-            "title": "8. Deletion: confirmation step",
+            "slug": "d2_revoke_confirm",
+            "title": "Confirmation step",
             "explanation": (
-                "\"Revoke Donation\" (pages 1, 4 and 5) leads here. The participant "
-                "confirms that the donated data is to be permanently deleted, or "
-                "cancels."
+                "Clicking \"Revoke Donation\" opens a confirmation page. The "
+                "participant confirms that the donated data is to be "
+                "permanently deleted, or cancels."
             ),
             "html": page("revoke_confirm", "/donate/revoke/", {
                 "donation": donation("processed", accepted=True),
             }, participant=True),
         },
         {
-            "slug": "09_revoked",
-            "title": "9. Deletion: completed",
+            "slug": "d3_revoked",
+            "title": "Deletion completed",
             "explanation": (
-                "The donated data is deleted from this service and the TikTok "
+                "The donated data is deleted from the service and the TikTok "
                 "authorization is revoked through TikTok's API."
             ),
             "html": page("revoked", "/donate/revoke/", {
@@ -270,29 +280,8 @@ def build_pages(host):
                 "source_type": "tiktok_portability",
             }),
         },
-        {
-            "slug": "10_terms_of_service",
-            "title": "Linked: Terms of Service",
-            "explanation": (
-                "Linked from every page footer and from page 2. Shown from the "
-                f"top; the full text is at https://{host}/terms/."
-            ),
-            "html": page("terms_of_service", "/terms/", {}),
-            "max_height": LONG_PAGE_HEIGHT,
-        },
-        {
-            "slug": "11_privacy_policy",
-            "title": "Linked: Privacy Policy",
-            "explanation": (
-                "Linked from every page footer and from page 2. It explains what "
-                "is collected, why, how long it is kept, and how participants "
-                "delete their data. Shown from the top; the full text is at "
-                f"https://{host}/privacy/."
-            ),
-            "html": page("privacy_notice", "/privacy/", {}),
-            "max_height": LONG_PAGE_HEIGHT,
-        },
     ]
+    return journey, deletion
 
 
 def localize_static(page_html):
@@ -339,20 +328,22 @@ def screenshot(chrome_bin, profile, html_path, png_path, max_height=None):
            html_path.as_uri())
 
 
-def document_html(pages, host):
-    """The PDF source: a cover page, then one screen per page."""
+def document_html(pages, heading):
+    """The PDF source: a cover page titled ``heading``, then one screen per page."""
     sections = []
-    for page in pages:
+    for number, page in enumerate(pages, 1):
         if "png" in page:
             figure = f'<img src="{page["png"]}" alt="{html.escape(page["title"])}">'
         else:
             figure = f'<div class="placeholder">{page["placeholder"]}</div>'
+        paragraphs = "".join(
+            f"<p>{html.escape(text)}</p>" for text in page["explanation"].split("\n\n"))
         sections.append(
-            f'<section><h2>{html.escape(page["title"])}</h2>'
-            f'<p>{html.escape(page["explanation"])}</p>{figure}</section>'
+            f'<section><h2>{number}. {html.escape(page["title"])}</h2>'
+            f'{paragraphs}{figure}</section>'
         )
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>TikTok data donation: UX mock-ups</title>
+<html lang="en"><head><meta charset="utf-8"><title>{html.escape(heading)}</title>
 <style>
 @page {{ size: A4; margin: 14mm; }}
 body {{ font-family: sans-serif; color: #222; margin: 0; }}
@@ -361,19 +352,13 @@ h1 {{ font-size: 22pt; margin-top: 30mm; }}
 h2 {{ font-size: 15pt; margin: 0 0 3mm; }}
 p {{ font-size: 10.5pt; line-height: 1.4; margin: 0 0 5mm; }}
 img {{ display: block; max-width: 100%; max-height: 225mm; margin: 0 auto;
-       border: 1px solid #bbb; }}
+       border: 1px solid #bbb; box-sizing: border-box; }}
 .placeholder {{ height: 150mm; border: 2px dashed #888; display: flex;
                align-items: center; justify-content: center; text-align: center;
                font-size: 14pt; color: #555; line-height: 1.6; }}
 li {{ font-size: 10.5pt; line-height: 1.5; }}
 </style></head><body>
-<h1>TikTok data donation: UX mock-ups</h1>
-<p>End-to-end journey of a research participant donating TikTok data through
-the Data Portability API at https://{html.escape(host)}/. Each page shows one
-screen as served by the application, rendered from its templates with example
-data. Screens 1&ndash;4 correspond to the required screens: TikTok connection
-page, Connecting to TikTok, Confirmation of connection, and Final output;
-screens 5&ndash;9 continue the journey through viewing and deleting the data.</p>
+<h1>{html.escape(heading)}</h1>
 <ol>{''.join(f'<li>{html.escape(p["title"])}</li>' for p in pages)}</ol>
 {''.join(sections)}
 </body></html>"""
@@ -394,13 +379,13 @@ def main():
     args = parser.parse_args()
 
     setup_django(args.host)
-    pages = build_pages(args.host)
+    journey, deletion = build_pages(args.host)
 
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(REPO_ROOT / "static", out / "static", dirs_exist_ok=True)
     with tempfile.TemporaryDirectory() as profile:
-        for page in pages:
+        for page in journey + deletion:
             if "placeholder" in page and args.tiktok_auth_image:
                 target = out / f'{page["slug"]}{args.tiktok_auth_image.suffix}'
                 shutil.copyfile(args.tiktok_auth_image, target)
@@ -414,13 +399,17 @@ def main():
             page["png"] = png_path.name
             print(f"rendered {png_path.name}")
 
-        doc = out / "tiktok_mockups.html"
-        doc.write_text(document_html(pages, args.host))
-        pdf = out / "tiktok_mockups.pdf"
-        chrome(args.chrome, profile, "--no-pdf-header-footer",
-               f"--print-to-pdf={pdf}", doc.as_uri())
-    print(f"wrote {pdf}")
-
+        for pages, heading, name in (
+            (journey, "Niimport TikTok data donation UX mock-ups", "tiktok_mockups"),
+            (deletion, "Niimport TikTok data donation: self-service deletion",
+             "tiktok_deletion"),
+        ):
+            doc = out / f"{name}.html"
+            doc.write_text(document_html(pages, heading))
+            pdf = out / f"{name}.pdf"
+            chrome(args.chrome, profile, "--no-pdf-header-footer",
+                   f"--print-to-pdf={pdf}", doc.as_uri())
+            print(f"wrote {pdf}")
 
 if __name__ == "__main__":
     main()
